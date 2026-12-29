@@ -397,4 +397,6 @@ core/  →  data/rules.sqlite (v3-hybrid 三轨检索)  +  notes/library (507 �
 - **[SealDice（海豹骰）](https://github.com/sealdice/sealdice-core)**：提供 TRPG 骰娘核心与 goja JS 扩展运行时。
 - **DeepSeek Harness (DSH) & Model Context Protocol (MCP)**：提供插件运行与跨客户端工具调用标准。
 
+- **AI 编程助手**：本项目的设计、代码实现与文档整理过程借助了 Gemini 与 DeepSeek 等 AI 助手协同完成。
+
 > **免责与版权声明**：本仓库及附带规则数据仅供个人桌面跑团与学习交流使用，D&D 规则与设定版权归原版权方（Wizards of the Coast）及各中文译者/整理团队所有；请支持正版规则书。
