@@ -381,6 +381,27 @@ core/  →  data/rules.sqlite (v3-hybrid 三轨检索)  +  notes/library (507 �
 - 分发时请连同 `data/` 与 `notes/` 原样带上（它们才是最有价值的部分）。
 
 
+## 群聊 / AI-PL 托管与省钱模块（内置，全部集中在 `.env`）
+
+除 17 个 `dnd_*` 工具（可自动注册到 `aiplugin4`）外，本仓库还在 `runtime/` 与海豹桥（`.aipl`）中内置了完整的群聊 AI 托管生态，开箱复刻日常跑团与查书工作流：
+
+| 配置项 | 默认值 | 说明 |
+|---|---|---|
+| `PERSONA_ENABLED` | `true` | **3 层可移植人设模板**（身份与风格 / 工具铁律 / 场景记忆），支持 `PERSONA_NAME`、`PERSONA_STYLE` 或 `PERSONA_FILE` 自定义 |
+| `BRAIN_MOUTH_SPLIT_ENABLED` | `true` | **脑口分离**：自动隐藏 `<thought>...</thought>` 内心推演，只把自然台词和规则结论发到群聊 |
+| `SILENT_GATE_ENABLED` | `true` | **静默守卫 + 滚动消息合并**（省钱模块，详见下方完整自定义说明） |
+| `MULTI_GROUP_ISOLATION_ENABLED` | `false` | **多群隔离**：按群号隔离对话记忆与战术卡（默认关闭，多团并行时可按需开启） |
+| `FVTT_BRIDGE_URL` | 空 | 可选：填入 `fvtt-bridge` 海豹桥地址（如 `http://127.0.0.1:8788`）后，`.aipl` 会自动联动 20 个 `fvtt_bot_*` 战斗工具 |
+
+### 静默守卫（Silent Gate）完整可自定义说明
+
+静默守卫用于过滤群内无关闲聊，避免每条消息都唤醒昂贵主模型，且**所有环节均可按群风自由定制**：
+
+- **自定义判定模型（`SILENT_GATE_MODEL`）**：可指定任意廉价小模型（如 `deepseek-chat`、Flash/Mini 系列）专职守门，主模型只负责真正需要查书或 RP 的回复；留空则继承共享 `LLM_MODEL`。
+- **自定义判定提示词（`SILENT_GATE_PROMPT` / `SILENT_GATE_PROMPT_FILE`）**：既可在 `.env` 直接写单行规则，也可指向外部 Markdown/TXT 提示词文件（如定义“只放行规则提问与点名”、“禁止打断玩家私下对戏”等），优先级高于内置默认模板。
+- **自定义零开销直通关键词（`SILENT_GATE_ALWAYS_PASS_KEYWORDS`）**：逗号分隔（默认 `@,aipl,轮到你,先攻,豁免,检定,回合,查书,规则`），命中后直接放行唤醒主模型，**0 Token 守卫开销**。
+- **自定义滚动消息合并窗口（`SILENT_WAKE_DELAY_SEC` / `SILENT_WAKE_MAX_WAIT_SEC`）**：群友连续刷屏发多条消息时自动合并成 1 次唤醒（默认停顿 15 秒触发、最长不超过 120 秒），进一步省钱防打断。
+
 ## 统一配置与向量检索说明
 
 - 复制 .env.example 为 .env 即可统一管理查书桥端口与可选 LLM 网关（与 vtt-bridge 的 .env 字段完全兼容，支持共用或按插件分用）。

@@ -377,7 +377,40 @@
     return seal.ext.newCmdExecuteResult(true);
   };
 
+  // ── .aipl  独立群聊 / AI-PL 入口（3层人设 + 脑口分离 + 静默守卫 + 多群隔离）──
+  var cmdAipl = seal.ext.newCmdItemInfo();
+  cmdAipl.name = 'aipl';
+  cmdAipl.help = '独立群聊 / AI-PL 入口：.aipl <消息> | .aipl 重置 | .aipl 战术 <内容>';
+  cmdAipl.solve = function (ctx, msg, cmdArgs) {
+    var raw = String(cmdArgs.getRestArgsFrom(1) || '').trim();
+    if (!raw) { seal.replyToSender(ctx, msg, '用法：.aipl <消息> | .aipl 重置 | .aipl 战术 <战术卡>'); return seal.ext.newCmdExecuteResult(true); }
+    var gid = ctx.isPrivate ? '' : String((ctx.group && ctx.group.groupId) || '');
+    var uid = String((ctx.player && ctx.player.userId) || '');
+    var sname = String((ctx.player && ctx.player.name) || '');
+    var postAipl = function (ep, payload) {
+      return fetch(baseUrl() + ep, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }).then(function (r) { return r.json(); });
+    };
+    if (raw === '重置') {
+      postAipl('/aipl/reset', { groupId: gid, userId: uid }).then(function (r) { seal.replyToSender(ctx, msg, '🧹 已清空 AI-PL 记忆（作用域：' + (r.clearedScope || 'global') + '）'); }).catch(function (e) { seal.replyToSender(ctx, msg, '❌ ' + errMsg(e)); });
+      return seal.ext.newCmdExecuteResult(true);
+    }
+    if (raw.indexOf('战术') === 0) {
+      var card = raw.slice(2).trim();
+      postAipl('/aipl/tactics', { groupId: gid, userId: uid, card: card }).then(function (r) {
+        var list = r.tacticsCards || [];
+        seal.replyToSender(ctx, msg, card ? ('📋 已记录战术卡（共 ' + list.length + ' 条）') : ('📋 当前战术卡：\n' + (list.join('\n') || '（空）')));
+      }).catch(function (e) { seal.replyToSender(ctx, msg, '❌ ' + errMsg(e)); });
+      return seal.ext.newCmdExecuteResult(true);
+    }
+    postAipl('/aipl/chat', { message: raw, groupId: gid, userId: uid, senderName: sname }).then(function (r) {
+      if (r && r.silenced) return;
+      seal.replyToSender(ctx, msg, (r && (r.mouth || r.error)) || '（无回复）');
+    }).catch(function (e) { seal.replyToSender(ctx, msg, '❌ AI-PL 失败：' + errMsg(e)); });
+    return seal.ext.newCmdExecuteResult(true);
+  };
+
   // 注册指令到扩展
+  ext.cmdMap['aipl'] = cmdAipl;
   ext.cmdMap['dndwb'] = cmdHelp;
   ext.cmdMap['dnd查'] = cmdSearch;
   ext.cmdMap['dnd查书'] = cmdSearch;

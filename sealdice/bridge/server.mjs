@@ -21,6 +21,11 @@ import { callDndTool, DND_TOOLS } from '../../core/tool-specs.mjs';
 import { parseCrValue } from '../../core/rules-engine.mjs';
 import { notesStats } from '../../core/notes-engine.mjs';
 import { runV2, runV2BareNumber, runV2Batch } from '../../core/v2-command.mjs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import { createDndAiplRuntime } from '../../runtime/aipl-chat.mjs';
+const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const aiplRuntime = createDndAiplRuntime({ rootDir: ROOT_DIR, dndTools: DND_TOOLS, callDndTool });
 
 /** .bqs agent 通道的跨调用记忆（按 sessionKey 存；进程重启即清空，上限 200 个会话）。 */
 const MAX_BQS_MEMORIES = 200;
@@ -299,6 +304,30 @@ async function handle(req, res) {
       memory,
     });
     return sendText(res, 200, String(out ?? ''));
+  }
+
+  // ── 独立群聊 / AI-PL 托管入口（3 层人设 + 脑口分离 + 静默守卫 + 多群隔离）──
+  if (req.method === 'POST' && pathname === '/aipl/gate') {
+    let body; try { body = await readJsonBody(req); } catch (e) { return bad(res, e.message); }
+    const gate = await aiplRuntime.evaluateGate({ message: String(body?.message || ''), isDirectMention: Boolean(body?.isDirectMention) });
+    return sendJson(res, 200, { ok: true, ...gate });
+  }
+  if (req.method === 'POST' && pathname === '/aipl/chat') {
+    let body; try { body = await readJsonBody(req); } catch (e) { return bad(res, e.message); }
+    const r = await aiplRuntime.runChat({
+      message: String(body?.message || ''), groupId: String(body?.groupId || ''),
+      userId: String(body?.userId || ''), senderName: String(body?.senderName || ''),
+      isDirectMention: Boolean(body?.isDirectMention), bypassGate: Boolean(body?.bypassGate),
+    });
+    return sendJson(res, r.ok ? 200 : 400, r);
+  }
+  if (req.method === 'POST' && pathname === '/aipl/reset') {
+    let body; try { body = await readJsonBody(req); } catch { body = {}; }
+    return sendJson(res, 200, aiplRuntime.reset({ groupId: String(body?.groupId || ''), userId: String(body?.userId || '') }));
+  }
+  if (req.method === 'POST' && pathname === '/aipl/tactics') {
+    let body; try { body = await readJsonBody(req); } catch { body = {}; }
+    return sendJson(res, 200, aiplRuntime.tactics({ groupId: String(body?.groupId || ''), userId: String(body?.userId || ''), card: String(body?.card || '') }));
   }
 
   return sendText(res, 404, `未知路径 ${pathname}。看 GET /help。`);
