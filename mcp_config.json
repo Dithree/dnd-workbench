@@ -1,0 +1,10 @@
+{
+  "//": "可选：把这份配置并入你的 MCP 配置（Antigravity / 任意 MCP 客户端）。用相对路径：${PLUGIN_ROOT} 请替换成你解压后的插件目录绝对路径，或把本目录作为 cwd 后用 node mcp_server/server.mjs 启动。",
+  "mcpServers": {
+    "dnd-workbench": {
+      "command": "node",
+      "args": ["mcp_server/server.mjs"],
+      "cwd": "."
+    }
+  }
+}

@@ -1,0 +1,4 @@
+# @local/dsh-dnd-workbench bundle layer.
+- insert:
+    - id: dnd-workbench
+      name: '@local/dsh-dnd-workbench'

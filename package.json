@@ -1,0 +1,53 @@
+{
+  "name": "@local/dsh-dnd-workbench",
+  "version": "1.5.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "D&D 2024 查书（v3 三轨 + 内置 .bqs 交互查书）+ 数值工作台 + 2024 构筑优化图谱与端到端 PC 强度体检器（17 工具）+ 经验笔记库（375 篇，含 15 篇果园 2024 优化攻略），支持配置页自选 Gemini Embedding Key 与网关（留空自动退化本地检索与模型自助处理）；海豹骰侧另装开源 aiplugin4 并填好网关+密钥后，会自动注册 17 个 dnd_* 工具给 LLM 调用（查书专家）。",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "dnd",
+    "ttrpg",
+    "homebrew",
+    "dice-probability"
+  ],
+  "main": "./lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "core",
+    "data",
+    "notes",
+    "skill",
+    "sealdice",
+    "mcp_server",
+    "rules",
+    "mcp_config.json",
+    "cordis.patch.yml",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "selftest.mjs"
+  ],
+  "peerDependencies": {
+    "cordis": ">=4.0.0-rc <5"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "selftest": "node selftest.mjs",
+    "selftest:sealdice": "node sealdice/selftest.mjs"
+  }
+}

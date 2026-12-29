@@ -1,0 +1,13 @@
+node_modules/
+.env
+.env.local
+.env.*.local
+HANDOFF*.md
+*.log
+*.bak*
+.DS_Store
+Thumbs.db
+data/rules.sqlite
+data/rules.sqlite-shm
+data/rules.sqlite-wal
+data/rules.sqlite.gz
